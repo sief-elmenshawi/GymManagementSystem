@@ -10,12 +10,15 @@ using GymManagement.DAL.Repositories.Interfaces;
 using GymManagement.PL;
 using GymManagement.Infrastructure.Email;
 using GymManagement.Infrastructure.RateLimiting;
+using GymManagement.Localization;
 
 using Microsoft.AspNetCore.HttpsPolicy;
 using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.Localization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.StaticFiles;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Localization;
 using Microsoft.Extensions.Logging;
 
 namespace GymManagementPL
@@ -36,6 +39,30 @@ namespace GymManagementPL
             // Add services to the container.
             builder.Services.AddControllersWithViews(options =>
                 options.Filters.Add(new AutoValidateAntiforgeryTokenAttribute()));
+
+            var defaultCulture = builder.Configuration["Localization:DefaultCulture"] ?? "ar";
+            if (!new[] { "ar", "en" }.Contains(defaultCulture)) defaultCulture = "ar";
+
+            builder.Services.AddSingleton<LocalizationCatalog>();
+            builder.Services.AddSingleton<IStringLocalizerFactory, JsonStringLocalizerFactory>();
+            builder.Services.AddTransient(typeof(IStringLocalizer<>), typeof(StringLocalizer<>));
+            builder.Services.Configure<RequestLocalizationOptions>(options =>
+            {
+                options.SetDefaultCulture(defaultCulture)
+                    .AddSupportedCultures("ar", "en")
+                    .AddSupportedUICultures("ar", "en");
+
+                options.RequestCultureProviders.Clear();
+                options.RequestCultureProviders.Add(new QueryStringRequestCultureProvider
+                {
+                    QueryStringKey = "culture",
+                    UIQueryStringKey = "culture",
+                });
+                options.RequestCultureProviders.Add(new CookieRequestCultureProvider());
+                options.RequestCultureProviders.Add(new AcceptLanguageHeaderRequestCultureProvider());
+            });
+            builder.Services.AddOptions<MvcOptions>()
+                .Configure<LocalizationCatalog>((options, catalog) => options.Filters.Add(new LocalizationFilter(catalog)));
 
             builder.Services.AddAuthenticationRateLimiting(builder.Configuration);
             builder.Services.AddSingleton(TimeProvider.System);
@@ -124,6 +151,8 @@ namespace GymManagementPL
 
             var app = builder.Build();
 
+            app.UseRequestLocalization();
+
             if (!app.Environment.IsDevelopment())
             {
                 HostingConfiguration.RequireExplicitAllowedHosts(builder.Configuration);
@@ -158,6 +187,9 @@ namespace GymManagementPL
             {
                 app.UseHttpsRedirection();
             }
+
+            // Arabic responses are translated after the endpoint has rendered its view.
+            app.UseMiddleware<HtmlTranslationMiddleware>();
 
             app.UseRouting();
             // Endpoint-specific policies ([EnableRateLimiting]) require the limiter

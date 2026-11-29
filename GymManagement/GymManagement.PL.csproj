@@ -18,4 +18,8 @@
     <ProjectReference Include="..\GymManagement.BLL\GymManagement.BLL.csproj" />
   </ItemGroup>
 
+  <ItemGroup>
+    <EmbeddedResource Include="Localization\ar.json" LogicalName="GymManagement.Localization.ar.json" />
+  </ItemGroup>
+
 </Project>

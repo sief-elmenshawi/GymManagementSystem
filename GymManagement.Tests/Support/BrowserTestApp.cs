@@ -54,6 +54,7 @@ internal sealed class BrowserTestApp : IAsyncDisposable
         startInfo.Environment["ConnectionStrings__DefaultConnection"] =
             TestDatabase.ToTestConnectionString(_connectionString, _databaseName);
         startInfo.Environment["SeedUsers__Password"] = "Test@12345";
+        startInfo.Environment["Localization__DefaultCulture"] = "en";
 
         _process = Process.Start(startInfo)
             ?? throw new InvalidOperationException("Could not start the web application process.");

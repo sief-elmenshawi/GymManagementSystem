@@ -1,0 +1,102 @@
+/* Arabic (RTL) overrides. Loaded only when the request culture is right-to-left. */
+
+:root {
+    --arabic-font: 'Segoe UI', Tahoma, Arial, 'Noto Naskh Arabic', sans-serif;
+}
+
+html[dir='rtl'] body {
+    font-family: var(--arabic-font);
+    line-height: 1.85;
+}
+
+html[dir='rtl'] .skip-link {
+    left: auto;
+    right: 1rem;
+}
+
+html[dir='rtl'] .alert {
+    border-left: 0;
+    border-right: 3px solid var(--clay);
+}
+
+html[dir='rtl'] .alert-success { border-right-color: var(--olive); }
+html[dir='rtl'] .alert-warning { border-right-color: #b58a3d; }
+html[dir='rtl'] .alert-danger { border-right-color: var(--rust); }
+html[dir='rtl'] .alert-info { border-right-color: var(--ink); }
+
+html[dir='rtl'] .photo-caption {
+    right: 16px;
+    left: 16px;
+}
+
+html[dir='rtl'] .hero-photo-secondary {
+    left: auto;
+    right: -3.5rem;
+}
+
+html[dir='rtl'] .stats-strip > div {
+    border-right: 0;
+    border-left: 1px solid var(--line);
+}
+
+html[dir='rtl'] .stats-strip > div:last-child {
+    border-left: 0;
+}
+
+html[dir='rtl'] .metric .index,
+html[dir='rtl'] .link-tile i {
+    right: auto;
+    left: 1.5rem;
+}
+
+html[dir='rtl'] .auth-note {
+    border-left: 0;
+    border-right: 3px solid var(--clay);
+}
+
+html[dir='rtl'] .mono,
+html[dir='rtl'] .auth-meta div,
+html[dir='rtl'] .link-tile .index,
+html[dir='rtl'] .metric .index,
+html[dir='rtl'] .stats-strip dt {
+    font-family: var(--arabic-font);
+    letter-spacing: 0;
+}
+
+.language-switch {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    margin-inline-start: 0.75rem;
+}
+
+.language-option {
+    color: var(--muted);
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-decoration: none;
+}
+
+.language-option.active,
+.language-option:hover {
+    color: var(--clay);
+}
+
+.language-separator {
+    color: var(--line);
+}
+
+.auth-language-switch {
+    position: absolute;
+    top: 1rem;
+    inset-inline-end: 1rem;
+    z-index: 5;
+}
+
+@media (max-width: 991.98px) {
+    .language-switch {
+        margin-top: 0.5rem;
+        margin-inline-start: 0;
+    }
+}

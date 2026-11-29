@@ -15,11 +15,16 @@ internal sealed class GymTestAppFactory : WebApplicationFactory<Program>
         string seedPassword,
         IDictionary<string, string?>? extraSettings = null)
     {
+        // WebApplicationFactory applies in-memory settings after Program reads them,
+        // so the process environment variable is the reliable override for tests.
+        Environment.SetEnvironmentVariable("Localization__DefaultCulture", "en");
+
         _settings = new Dictionary<string, string?>
         {
             ["ConnectionStrings:DefaultConnection"] =
                 TestDatabase.ToTestConnectionString(connectionString, databaseName),
             ["SeedUsers:Password"] = seedPassword,
+            ["Localization:DefaultCulture"] = "en",
         };
 
         if (extraSettings is not null)

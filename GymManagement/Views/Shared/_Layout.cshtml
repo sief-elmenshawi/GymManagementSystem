@@ -1,4 +1,12 @@
-﻿@{
+﻿@using System.Globalization
+@{
+    var currentCulture = CultureInfo.CurrentUICulture;
+    var isRtl = currentCulture.TextInfo.IsRightToLeft;
+    var cultureCode = currentCulture.TwoLetterISOLanguageName;
+    var bootstrapCss = isRtl
+        ? "~/lib/bootstrap/dist/css/bootstrap.rtl.min.css"
+        : "~/lib/bootstrap/dist/css/bootstrap.min.css";
+    var returnUrl = Context.Request.Path + Context.Request.QueryString;
     var currentController = ViewContext.RouteData.Values["Controller"]?.ToString();
     var roles = User.Claims
         .Where(claim => claim.Type == System.Security.Claims.ClaimTypes.Role)
@@ -9,15 +17,19 @@
     var isAuthenticated = User.Identity?.IsAuthenticated == true;
 }
 <!DOCTYPE html>
-<html lang="en">
+<html lang="@cultureCode" dir="@(isRtl ? "rtl" : "ltr")">
 <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="theme-color" content="#f7f4ed" />
     <link rel="stylesheet" href="~/lib/fonts/google/type.css" />
     <link rel="stylesheet" href="~/lib/bootstrap-icons/font/bootstrap-icons.css" />
-    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="@Url.Content(bootstrapCss)" />
     <link rel="stylesheet" href="~/css/style.css" />
+    @if (isRtl)
+    {
+        <link rel="stylesheet" href="~/css/rtl.css" />
+    }
     <title>Route Fitness — @ViewData["Title"]</title>
 </head>
 <body>
@@ -101,6 +113,14 @@
                             </li>
                         }
                     </ul>
+
+                    <div class="language-switch" aria-label="Language">
+                        <a asp-controller="Language" asp-action="Set" asp-route-culture="ar" asp-route-returnUrl="@returnUrl"
+                           class="language-option @(cultureCode == "ar" ? "active" : "")" lang="ar" hreflang="ar">AR</a>
+                        <span class="language-separator" aria-hidden="true">/</span>
+                        <a asp-controller="Language" asp-action="Set" asp-route-culture="en" asp-route-returnUrl="@returnUrl"
+                           class="language-option @(cultureCode == "en" ? "active" : "")" lang="en" hreflang="en">EN</a>
+                    </div>
 
                     @if (isAuthenticated)
                     {
